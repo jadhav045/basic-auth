@@ -1,51 +1,23 @@
-// Ensure global styles (Tailwind / index.css) are loaded
-import "./index.css";
-
 import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-
-import Layout from "./components/Layout";
-import Dashboard from "./pages/Dashboard";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Register from "./pages/Register";
-
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import NotFound from "./pages/NotFound";
-// import Todos from "./pages/Todos";
+import VerifyEmail from "./pages/VerifyEmail";
 import Login from "./pages/Login";
-import Diary from "./pages/Diary"; // <--- added
-import Tasks from "./pages/Tasks";
+import ForgotPassword from "./pages/ForgotPassword";
+import Dashboard from "./pages/Dashboard";
+import ResetPassword from "./pages/ResetPassword";
 
 export default function App() {
   return (
     <BrowserRouter>
-
       <Routes>
-        <Route path="/" element={<Register />} />
-        <Route
-          path="/app/*"
-          element={
-            <Layout>
-              <Routes>
-                <Route path="dashboard" element={<Dashboard />} />
-                <Route path="tasks" element={<Tasks />} />
-                <Route path="diary" element={<Diary />} />
-
-                <Route path="" element={<Navigate to="dashboard" replace />} />
-              </Routes>
-            </Layout>
-          }
-        />
-
+        <Route path="/register" element={<Register />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/forgot" element={<ForgotPassword />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="*" element={<NotFound />} />
+        <Route path="/" element={<Dashboard />} />
       </Routes>
-
-      <ToastContainer position="top-right" autoClose={3000} />
 
     </BrowserRouter>
   );

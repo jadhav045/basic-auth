@@ -1,91 +1,68 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
-import api from "../api/axios";
-import { handleApiError } from "../utils/handleApiError";
-import Spinner from "../components/Spinner";
+import React, { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import api from "../api/api";
+import AuthForm from "../components/AuthForm";
+import AuthInput from "../components/AuthInput";
+import { useToast } from "../context/ToastContext"; // Import the toast hook
 
 export default function Login() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [loading, setLoading] = useState(false);
-    const navigate = useNavigate();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const { showToast } = useToast(); // Use toast context
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        try {
-            const res = await api.post("/auth/login", { email, password });
-            const token = res.data.token;
-            localStorage.setItem("authToken", token);
-            toast.success(res.data.message);
-            navigate("/app/dashboard");
-        } catch (error) {
-            handleApiError(error, "Login failed");
-        } finally {
-            setLoading(false);
-        }
-    };
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
 
-    return (
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl transition hover:shadow-2xl">
-                <h2 className="mb-6 text-center text-3xl font-semibold text-gray-800">Welcome Back</h2>
-                <p className="mb-8 text-center text-gray-500">Login to access your account</p>
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await api.post("/auth/login", form);
+      localStorage.setItem("token", res.data.token);
+      showToast("Login successful! Redirecting...", "success");
+      setTimeout(() => navigate("/"), 1000);
+    } catch (err) {
+      if (err.response?.data?.unverified) {
+        showToast("Email not verified. Redirecting...", "info");
+        setTimeout(() => navigate("/verify-email", { state: { email: form.email } }), 1000);
+      } else {
+        showToast(err.response?.data?.message || "Login failed.", "error");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                <form onSubmit={handleLogin} className="space-y-5">
-                    <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-700">Email</label>
-                        <input
-                            type="email"
-                            placeholder="Enter your email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                        />
-                    </div>
+  return (
+    <AuthForm title="Login" onSubmit={handleSubmit} loading={loading}>
+      <AuthInput
+        label="Email"
+        type="email"
+        name="email"
+        value={form.email}
+        onChange={handleChange}
+      />
+      <AuthInput
+        label="Password"
+        type="password"
+        name="password"
+        value={form.password}
+        onChange={handleChange}
+      />
 
-                    <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-700">Password</label>
-                        <input
-                            type="password"
-                            placeholder="Enter your password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                        />
-                    </div>
+      <div className="text-center text-sm mt-3">
+        <Link to="/forgot-password" className="text-blue-600 hover:underline">
+          Forgot Password?
+        </Link>
+      </div>
 
-                    <button
-                        type="submit"
-                        className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white transition hover:bg-indigo-700"
-                        disabled={loading}
-                    >
-                        {loading ? "Logging in..." : "Login"}
-                    </button>
-                </form>
-
-                <div className="mt-6">
-                    <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-                        <button
-                            type="button"
-                            onClick={() => navigate("/forgot")}
-                            className="text-sm text-gray-600 hover:text-indigo-600 hover:underline"
-                        >
-                            Forgot password?
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => navigate("/register")}
-                            className="w-full sm:w-auto rounded-lg bg-indigo-600 px-6 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
-                        >
-                            Create account
-                        </button>
-                    </div>
-                </div>
-            </div>
-            {loading && <Spinner />}
-        </div>
-    );
+      <p className="text-center text-gray-500 text-sm mt-4">
+        Don’t have an account?{" "}
+        <Link to="/register" className="text-blue-600 hover:underline">
+          Register
+        </Link>
+      </p>
+    </AuthForm>
+  );
 }
